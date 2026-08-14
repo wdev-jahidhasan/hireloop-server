@@ -1,3 +1,6 @@
+const dns = require("node:dns");
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
+
 const { MongoClient, ServerApiVersion } = require('mongodb');
 const express = require('express');
 const cors = require('cors');
@@ -32,10 +35,33 @@ async function run() {
 
     const database = client.db("hireloop_db");
     const jobCollection = database.collection("jobs");
+    const companyCollection = database.collection("companies");
 
-    app.post('/jobs', async(req, res) =>{
+    app.get('/api/jobs', async(req, res) => {
+      const query = {};
+      if(req.query.companyId){
+        query.companyId = req.query.companyId;
+      }
+      if(req.query.status){
+        query.status = req.query.status;
+      }
+
+      const cursor = jobCollection.find(query);
+      const result = await cursor.toArray();
+      res.send(result);
+    })
+
+    app.post('/api/jobs', async(req, res) =>{
       const job = req.body;
       const result = await jobCollection.insertOne(job);
+      res.send(result);
+    })
+
+    // company related apis
+
+    app.post('/api/companies', async(req, res) =>{
+      const company = req.body;
+      const result = await companyCollection.insertOne(company);
       res.send(result);
     })
 
