@@ -53,25 +53,31 @@ async function run() {
 
     app.post('/api/jobs', async (req, res) => {
       const job = req.body;
-      const result = await jobCollection.insertOne(job);
+      const newJob = {
+        ...job,
+        createdAt: new Date()
+      }
+      const result = await jobCollection.insertOne(newJob);
       res.send(result);
     })
 
     // company related apis
-
     app.get('/api/my/companies', async (req, res) => {
       const query = {};
       if (req.query.recruiterId) {
         query.recruiterId = req.query.recruiterId;
       }
-
       const result = await companyCollection.findOne(query);
       res.send(result);
     })
 
     app.post('/api/companies', async (req, res) => {
       const company = req.body;
-      const result = await companyCollection.insertOne(company);
+      const newCompany = {
+        ...company,
+        createdAt: new Date()
+      }
+      const result = await companyCollection.insertOne(newCompany);
       res.send(result);
     })
 
